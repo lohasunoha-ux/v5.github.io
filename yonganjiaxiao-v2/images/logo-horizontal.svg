@@ -1,0 +1,42 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" width="600" height="200">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e3a8a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Shield shape -->
+  <g transform="translate(100,100)">
+    <path d="M0,-75 L70,-75 L70,-20 C70,30 35,70 0,85 C-35,70 -70,30 -70,-20 L-70,-75 L0,-75 Z"
+          fill="url(#shieldGrad)" stroke="#1e3a8a" stroke-width="2"/>
+    <!-- Inner lighter shield -->
+    <path d="M0,-65 L58,-65 L58,-18 C58,22 28,55 0,68 C-28,55 -58,22 -58,-18 L-58,-65 L0,-65 Z"
+          fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+
+    <!-- Stylized steering wheel -->
+    <circle cx="0" cy="-20" r="28" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
+    <circle cx="0" cy="-20" r="6" fill="url(#goldGrad)"/>
+    <!-- Steering wheel spokes -->
+    <line x1="0" y1="8" x2="0" y2="-48" stroke="url(#goldGrad)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="-28" y1="-20" x2="-8" y2="-20" stroke="url(#goldGrad)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="28" y1="-20" x2="8" y2="-20" stroke="url(#goldGrad)" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Road lines below -->
+    <line x1="-50" y1="60" x2="-10" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,4"/>
+    <line x1="10" y1="60" x2="50" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,4"/>
+  </g>
+
+  <!-- Text: 永安驾校 -->
+  <text x="195" y="85" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="52" font-weight="900" fill="#1e40af" letter-spacing="6">永安驾校</text>
+
+  <!-- Subtitle -->
+  <text x="198" y="118" font-family="Arial,'Helvetica Neue',sans-serif" font-size="14" font-weight="700" fill="#64748b" letter-spacing="4">YONG'AN DRIVING SCHOOL</text>
+
+  <!-- Tagline -->
+  <text x="198" y="142" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="13" fill="#94a3b8" letter-spacing="8">专业 · 诚信 · 高效 · 安全</text>
+</svg>

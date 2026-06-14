@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>永安驾校 — 专业驾驶培训 · 品质之选</title>
+    <meta name="description" content="永安驾校提供专业C1、C2、摩托车驾驶培训，资深教练一对一教学，通过率98%，价格透明，随到随学。安徽宿州萧县王寨镇，欢迎报名！">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+
+    <!-- GSAP + ScrollTrigger -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollToPlugin.min.js"></script>
+    <!-- Swiper -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+
+    <style>
+        /* ============================================================
+           CSS VARIABLES & FOUNDATIONS
+           ============================================================ */
+        :root {
+            --bg-deep:    #edf0f4;
+            --bg-dark:    #e3e6eb;
+            --bg-card:    #ffffff;
+            --gold:       #b8860b;
+            --gold-light: #c99718;
+            --gold-dark:  #8b6508;
+            --cream:      #faf8f3;
+            --white:      #ffffff;
+            --heading:    #111827;
+            --text-dim:   #6b7280;
+            --text-body:  #374151;
+            --accent:     #dc2626;
+            --radius-sm:  12px;
+            --radius-md:  20px;
+            --radius-lg:  32px;
+            --ease-out:   cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring:cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: auto; } /* GSAP handles scrolling */
+        body {
+            font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-body);
+            overflow-x: hidden;
+            cursor: none;
+        }
+        ::selection { background: var(--gold); color: #fff; }
+        ::-webkit-scrollbar { width: 0; }
+
+        /* ============================================================
+           CUSTOM CURSOR
+           ============================================================ */
+        .cursor {
+            position: fixed; z-index: 99999; pointer-events: none;
+            width: 12px; height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s, height 0.25s, background 0.25s;
+            opacity: 0.85;
+        }
+        .cursor-ring {
+            position: fixed; z-index: 99998; pointer-events: none;
+            width: 44px; height: 44px;
+            border: 1.5px solid rgba(184,134,11,0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+        }
+        .cursor.hover, .cursor-ring.hover { width: 24px; height: 24px; opacity: 1; }
+        .cursor-ring.hover { width: 64px; height: 64px; border-color: var(--gold-dark); }
+        @media (max-width: 768px) { .cursor, .cursor-ring { display: none; } body { cursor: auto; } }
+
+        /* ============================================================
+           PRELOADER
+           ============================================================ */
+        #preloader {
+            position: fixed; inset: 0; z-index: 100000;
+            background: var(--bg-deep);
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+        }
+        .preloader-logo { width: 240px; margin-bottom: 30px; opacity: 0; }
+        .preloader-bar-wrap { width: 180px; height: 1px; background: rgba(0,0,0,0.08); border-radius: 1px; overflow: hidden; }
+        .preloader-bar { width: 0%; height: 100%; background: var(--gold); }
+        .preloader-percent { color: var(--gold); font-size: 13px; letter-spacing: 6px; margin-top: 16px; font-weight: 600; }
+
+        /* ============================================================
+           SCROLL PROGRESS BAR
+           ============================================================ */
+        #scrollProgress {
+            position: fixed; top: 0; left: 0; height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            z-index: 9999; width: 0%;
+        }
+
+        /* ============================================================
+           NAVIGATION
+           ============================================================ */
+        #navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 9990;
+            padding: 18px 0;
+            transition: all 0.5s var(--ease-out);
+        }
+        #navbar.scrolled {
+            background: rgba(255,255,255,0.85); backdrop-filter: blur(24px);
+            padding: 10px 0;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+        }
+        .nav-inner {
+            max-width: 1400px; margin: 0 auto; padding: 0 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-logo img { height: 50px; }
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+        .nav-links a {
+            color: var(--text-dim); text-decoration: none; font-size: 13px; font-weight: 500;
+            letter-spacing: 1px; text-transform: uppercase; position: relative;
+            padding: 4px 0; transition: color 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1px;
+            background: var(--gold); transition: width 0.35s var(--ease-out);
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .nav-cta {
+            background: var(--gold); color: #fff; border: none;
+            padding: 10px 24px; border-radius: 100px; font-size: 13px; font-weight: 700;
+            cursor: pointer; letter-spacing: 1px;
+            transition: all 0.35s var(--ease-out);
+            text-decoration: none; display: inline-block;
+        }
+        .nav-cta:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(184,134,11,0.35); }
+        .nav-burger { display: none; background: none; border: none; cursor: pointer; padding: 8px; z-index: 9991; }
+        .nav-burger span { display: block; width: 24px; height: 2px; background: var(--heading); margin: 5px 0; transition: 0.3s; }
+
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .nav-cta { display: none; }
+            .nav-burger { display: block; }
+            .nav-inner { padding: 0 24px; }
+        }
+
+        /* ============================================================
+           MOBILE MENU OVERLAY
+           ============================================================ */
+        #mobileMenu {
+            position: fixed; inset: 0; z-index: 9989;
+            background: rgba(30,35,45,0.97); backdrop-filter: blur(30px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.5s;
+        }
+        #mobileMenu.open { opacity: 1; pointer-events: auto; }
+        #mobileMenu a {
+            color: #e5e7eb; font-size: 28px; text-decoration: none; padding: 14px;
+            font-weight: 300; letter-spacing: 2px;
+            transition: color 0.3s;
+        }
+        #mobileMenu a:hover { color: var(--gold); }
+
+        /* ============================================================
+           SECTION BASICS
+           ============================================================ */
+        section { position: relative; overflow: hidden; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+        @media (max-width: 768px) { .container { padding: 0 20px; } }
+
+        /* ============================================================
+           HERO
+           ============================================================ */
+        #hero {
+            min-height: 100vh; display: flex; align-items: center; position: relative;
+            background: linear-gradient(180deg, #f8fafc 0%, #edf0f4 40%, #e3e6eb 100%);
+        }
+        #heroCanvas { position: absolute; inset: 0; z-index: 0; }
+        .hero-overlay {
+            position: absolute; inset: 0; z-index: 1;
+            background: radial-gradient(ellipse at 25% 40%, rgba(184,134,11,0.10) 0%, transparent 50%),
+                        radial-gradient(ellipse at 75% 60%, rgba(184,134,11,0.06) 0%, transparent 45%),
+                        radial-gradient(ellipse at 60% 20%, rgba(107,114,128,0.04) 0%, transparent 40%);
+            pointer-events: none;
+        }
+        .hero-content { position: relative; z-index: 2; width: 100%; }
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            border: 1px solid rgba(184,134,11,0.25); border-radius: 100px;
+            padding: 8px 20px; font-size: 12px; letter-spacing: 3px;
+            color: var(--gold); margin-bottom: 32px;
+            text-transform: uppercase;
+        }
+        .hero-tag .dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; animation: pulse-dot 2s infinite; }
+        @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .hero-title {
+            font-size: clamp(48px, 8vw, 100px); font-weight: 900; line-height: 1.08;
+            letter-spacing: -2px; color: var(--heading); margin-bottom: 24px;
+        }
+        .hero-title .gold { color: var(--gold); }
+        .hero-subtitle {
+            font-size: clamp(18px, 2.5vw, 24px); color: var(--text-dim);
+            font-weight: 300; letter-spacing: 1px; margin-bottom: 48px;
+            max-width: 560px; line-height: 1.6;
+        }
+        .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+        .btn-primary {
+            background: var(--gold); color: #fff; border: none;
+            padding: 16px 36px; border-radius: 100px; font-size: 15px;
+            font-weight: 700; cursor: pointer; letter-spacing: 1px;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.4s var(--ease-out);
+            position: relative; overflow: hidden;
+        }
+        .btn-primary:hover { background: var(--gold-light); transform: translateY(-3px); box-shadow: 0 16px 48px rgba(184,134,11,0.35); }
+        .btn-ghost {
+            background: transparent; color: var(--heading); border: 1px solid #d1d5db;
+            padding: 16px 36px; border-radius: 100px; font-size: 15px;
+            font-weight: 600; cursor: pointer; letter-spacing: 1px;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.4s var(--ease-out);
+        }
+        .btn-ghost:hover { border-color: var(--gold); color: var(--gold-dark); background: rgba(184,134,11,0.05); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(184,134,11,0.12); }
+
+        .hero-stats {
+            display: flex; gap: 48px; margin-top: 72px; padding-top: 40px;
+            border-top: 1px solid rgba(0,0,0,0.08);
+        }
+        .hero-stat-num { font-size: 42px; font-weight: 800; color: var(--heading); line-height: 1; }
+        .hero-stat-num .suffix { color: var(--gold); }
+        .hero-stat-label { font-size: 12px; color: var(--text-dim); letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; }
+        @media (max-width: 768px) { .hero-stats { gap: 24px; flex-wrap: wrap; margin-top: 48px; } }
+
+        /* ============================================================
+           MARQUEE STRIP
+           ============================================================ */
+        .marquee-wrap {
+            background: var(--gold); overflow: hidden; position: relative; z-index: 3;
+            padding: 10px 0;
+        }
+        .marquee {
+            display: flex; gap: 48px; white-space: nowrap;
+            animation: marquee 30s linear infinite;
+        }
+        .marquee span {
+            color: #4a3000; font-size: 13px; font-weight: 700; letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ============================================================
+           SECTION HEADERS
+           ============================================================ */
+        .section-tag {
+            font-size: 11px; letter-spacing: 4px; color: var(--gold);
+            text-transform: uppercase; margin-bottom: 16px; font-weight: 600;
+        }
+        .section-title {
+            font-size: clamp(32px, 5vw, 56px); font-weight: 800;
+            line-height: 1.14; letter-spacing: -1px; color: var(--heading);
+        }
+        .section-line {
+            width: 60px; height: 2px; background: var(--gold);
+            margin: 24px 0 32px;
+        }
+        .bg-dark-sec { background: var(--bg-dark); }
+        .bg-deep-sec { background: var(--bg-deep); }
+
+        /* ============================================================
+           ABOUT — SPLIT LAYOUT
+           ============================================================ */
+        .about-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+        }
+        @media (max-width: 1024px) { .about-grid { grid-template-columns: 1fr; gap: 48px; } }
+        .about-images { position: relative; }
+        .about-img-main {
+            width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius-md);
+            box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+        }
+        .about-img-float {
+            position: absolute; bottom: -30px; right: -30px;
+            width: 55%; aspect-ratio: 1/1; object-fit: cover;
+            border-radius: var(--radius-md);
+            border: 4px solid var(--bg-dark);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+        }
+        @media (max-width: 768px) { .about-img-float { bottom: -16px; right: -10px; width: 50%; } }
+        .about-text p { color: var(--text-body); line-height: 1.9; font-size: 15px; margin-bottom: 16px; }
+        .about-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+        .about-badge {
+            display: flex; align-items: center; gap: 12px;
+            background: #f9fafb; border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-sm); padding: 16px 20px;
+            transition: all 0.35s;
+        }
+        .about-badge:hover { border-color: rgba(184,134,11,0.3); background: rgba(184,134,11,0.04); }
+        .about-badge-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: #fff; flex-shrink: 0;
+        }
+        .about-badge-icon.gold-bg { background: var(--gold); color: var(--bg-deep); }
+
+        /* ============================================================
+           COURSE CARDS — 3D FLIP
+           ============================================================ */
+        .courses-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+        @media (max-width: 1024px) { .courses-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; } }
+        .course-card {
+            perspective: 1000px; height: 560px;
+        }
+        .course-card-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.7s var(--ease-out);
+            transform-style: preserve-3d;
+        }
+        .course-card:hover .course-card-inner { transform: rotateY(180deg); }
+        .course-card.flipped .course-card-inner { transform: rotateY(180deg); }
+        .course-front, .course-back {
+            position: absolute; inset: 0; backface-visibility: hidden;
+            border-radius: var(--radius-md); overflow: hidden;
+        }
+        .course-front {
+            background: var(--bg-card); border: 1px solid rgba(0,0,0,0.06);
+            display: flex; flex-direction: column;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+            position: relative;
+        }
+        .course-front::before {
+            content: ''; position: absolute; top: 0; left: 20px; right: 20px;
+            height: 3px; background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+            border-radius: 0 0 3px 3px; z-index: 2;
+        }
+        .course-front-img { height: 200px; object-fit: cover; width: 100%; }
+        .course-front-body { padding: 24px; display: flex; flex-direction: column; flex: 1; }
+        .course-front-body h3 { font-size: 22px; color: var(--heading); margin-bottom: 4px; }
+        .course-front-body .type { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; margin-bottom: 12px; }
+        .course-price { font-size: 44px; font-weight: 900; color: var(--heading); }
+        .course-price .yen { font-size: 20px; color: var(--gold); }
+        .course-price .unit { font-size: 13px; color: var(--text-dim); font-weight: 400; }
+        .course-features { list-style: none; margin-top: 16px; flex: 1; }
+        .course-features li { font-size: 12px; color: var(--text-dim); padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+        .course-features li::before { content: ''; width: 4px; height: 4px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+        .course-tag {
+            position: absolute; top: 16px; right: 16px;
+            background: var(--gold); color: #fff; font-size: 11px; font-weight: 700;
+            padding: 4px 14px; border-radius: 100px; letter-spacing: 1px;
+        }
+        .course-back {
+            background: var(--gold); transform: rotateY(180deg);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 32px; text-align: center;
+        }
+        .course-back h3 { font-size: 24px; color: #fff; margin-bottom: 12px; }
+        .course-back p { font-size: 13px; color: rgba(255,255,255,0.8); margin-bottom: 24px; line-height: 1.8; }
+        .course-back .btn-dark {
+            background: #fff; color: var(--gold); border: none;
+            padding: 14px 32px; border-radius: 100px; font-weight: 700; font-size: 14px;
+            cursor: pointer; text-decoration: none; display: inline-block;
+            letter-spacing: 1px; transition: all 0.3s;
+        }
+        .course-back .btn-dark:hover { background: #000; }
+
+        /* ============================================================
+           INSTRUCTORS — CREATIVE LAYOUT
+           ============================================================ */
+        .instructors-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        @media (max-width: 1024px) { .instructors-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 600px) { .instructors-grid { grid-template-columns: 1fr; } }
+        .inst-card {
+            position: relative; border-radius: var(--radius-md); overflow: hidden;
+            aspect-ratio: 3/4; cursor: pointer; group: true;
+        }
+        .inst-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease-out); }
+        .inst-card:hover img { transform: scale(1.05); }
+        .inst-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.15) 55%, transparent 100%);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 28px; transition: background 0.5s;
+        }
+        .inst-card:hover .inst-overlay { background: linear-gradient(to top, rgba(15,23,42,0.96) 0%, rgba(15,23,42,0.45) 60%, transparent 100%); }
+        .inst-overlay h3 { color: #fff; font-size: 20px; margin-bottom: 2px; }
+        .inst-overlay .role { color: var(--gold); font-size: 12px; letter-spacing: 1px; }
+        .inst-overlay .desc { color: var(--text-dim); font-size: 11px; margin-top: 8px; opacity: 0; transform: translateY(8px); transition: all 0.4s var(--ease-out); }
+        .inst-card:hover .inst-overlay .desc { opacity: 1; transform: translateY(0); }
+        .inst-stars { color: var(--gold); font-size: 11px; margin-top: 4px; }
+
+        /* ============================================================
+           GALLERY — MASONRY
+           ============================================================ */
+        .masonry { columns: 3; column-gap: 16px; }
+        @media (max-width: 1024px) { .masonry { columns: 2; } }
+        @media (max-width: 600px) { .masonry { columns: 1; } }
+        .masonry-item {
+            break-inside: avoid; margin-bottom: 16px; border-radius: var(--radius-sm);
+            overflow: hidden; cursor: pointer; position: relative;
+        }
+        .masonry-item img { width: 100%; display: block; transition: transform 0.7s var(--ease-out); }
+        .masonry-item:hover img { transform: scale(1.06); }
+        .masonry-item::after {
+            content: '+'; position: absolute; inset: 0;
+            background: rgba(8,12,20,0.6);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px; color: #fff; opacity: 0; transition: opacity 0.4s;
+        }
+        .masonry-item:hover::after { opacity: 1; }
+
+        /* ============================================================
+           PROCESS TIMELINE
+           ============================================================ */
+        .timeline { position: relative; padding-left: 60px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 22px; top: 0; bottom: 0;
+            width: 1px; background: rgba(0,0,0,0.08);
+        }
+        .tl-item { margin-bottom: 48px; position: relative; }
+        .tl-item:last-child { margin-bottom: 0; }
+        .tl-dot {
+            position: absolute; left: -60px; top: 4px;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--bg-card); border: 1px solid rgba(0,0,0,0.08);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 16px; color: var(--gold);
+            transition: all 0.4s;
+        }
+        .tl-item:hover .tl-dot { background: var(--gold); color: #fff; border-color: var(--gold); }
+        .tl-content h4 { font-size: 20px; color: var(--heading); margin-bottom: 6px; }
+        .tl-content p { color: var(--text-dim); font-size: 13px; line-height: 1.6; }
+
+        /* ============================================================
+           FAQ ACCORDION (GLASS)
+           ============================================================ */
+        .faq-list { max-width: 700px; }
+        .faq-q {
+            background: #fff; border: 1px solid #d1d5db;
+            border-radius: var(--radius-sm); padding: 20px 24px; margin-bottom: 10px;
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            font-weight: 600; color: var(--heading); font-size: 15px; transition: all 0.35s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .faq-q:hover { border-color: var(--gold); box-shadow: 0 2px 8px rgba(184,134,11,0.12); }
+        .faq-q i { color: var(--gold); transition: transform 0.4s; font-size: 12px; }
+        .faq-a {
+            max-height: 0; overflow: hidden; transition: max-height 0.45s ease, padding 0.45s ease;
+            color: var(--text-dim); font-size: 13px; line-height: 1.8; padding: 0 24px;
+        }
+        .faq-item.open .faq-a { max-height: 300px; padding: 0 24px 20px; }
+        .faq-item.open .faq-q { border-color: var(--gold); background: rgba(184,134,11,0.06); box-shadow: 0 2px 8px rgba(184,134,11,0.10); }
+        .faq-item.open .faq-q i { transform: rotate(45deg); }
+
+        /* ============================================================
+           REGISTRATION FORM
+           ============================================================ */
+        .form-wrap {
+            background: var(--bg-card); border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-lg); padding: 48px; position: relative;
+            overflow: hidden;
+        }
+        .form-wrap::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .form-wrap { padding: 28px; } }
+        .form-group { margin-bottom: 4px; }
+        .form-group.full { grid-column: 1/-1; }
+        .form-label { font-size: 11px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; display: block; font-weight: 600; }
+        .form-label .req { color: var(--accent); }
+        .form-input, .form-select {
+            width: 100%; padding: 14px 16px; background: #f9fafb;
+            border: 1px solid #d1d5db; border-radius: 10px;
+            color: var(--heading); font-size: 14px; font-family: inherit;
+            transition: all 0.3s; outline: none;
+        }
+        .form-input:focus, .form-select:focus { border-color: var(--gold); background: #fff; box-shadow: 0 0 0 3px rgba(184,134,11,0.08); }
+        .form-input.error { border-color: var(--accent); }
+        .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%236b7280'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+        .form-select option { background: #fff; color: var(--heading); }
+        .form-submit {
+            width: 100%; padding: 18px; background: var(--gold); color: #fff;
+            border: none; border-radius: 100px; font-size: 16px; font-weight: 700;
+            cursor: pointer; letter-spacing: 2px; margin-top: 8px;
+            transition: all 0.4s var(--ease-out);
+        }
+        .form-submit:hover { background: var(--gold-light); box-shadow: 0 12px 40px rgba(184,134,11,0.35); transform: translateY(-2px); }
+        .form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ============================================================
+           CONTACT SPLIT
+           ============================================================ */
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        @media (max-width: 1024px) { .contact-grid { grid-template-columns: 1fr; } }
+        .contact-card {
+            background: #fff; border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-md); padding: 28px; display: flex; align-items: center; gap: 18px;
+            margin-bottom: 12px; transition: all 0.35s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .contact-card:hover { border-color: rgba(184,134,11,0.3); background: rgba(184,134,11,0.03); }
+        .contact-icon {
+            width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+        }
+        .contact-icon.gold { background: rgba(184,134,11,0.12); color: var(--gold); }
+        .contact-info h4 { color: var(--heading); font-size: 15px; margin-bottom: 2px; }
+        .contact-info p { color: var(--text-dim); font-size: 13px; }
+
+        /* ============================================================
+           FOOTER
+           ============================================================ */
+        .site-footer {
+            background: #d5dae2; border-top: 1px solid rgba(0,0,0,0.08);
+            padding: 60px 0 30px;
+        }
+        .footer-bottom { margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.08); text-align: center; color: var(--text-dim); font-size: 11px; letter-spacing: 1px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; }
+        @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; } }
+        .footer-brand img { height: 44px; margin-bottom: 16px; }
+        .footer-brand p { color: var(--text-dim); font-size: 12px; line-height: 1.8; }
+        .footer-links h4 { color: var(--heading); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+        .footer-links a { display: block; color: var(--text-dim); font-size: 12px; text-decoration: none; padding: 4px 0; transition: color 0.3s; }
+        .footer-links a:hover { color: var(--gold); }
+
+        /* ============================================================
+           MODALS
+           ============================================================ */
+        .modal {
+            position: fixed; inset: 0; z-index: 99950; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.45s;
+            background: rgba(15,20,30,0.85); backdrop-filter: blur(16px);
+        }
+        .modal.open { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: #fff; border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-lg); padding: 48px; text-align: center; max-width: 440px;
+            width: 90%; position: relative; transform: translateY(20px);
+            transition: transform 0.45s var(--ease-out);
+            box-shadow: 0 24px 80px rgba(0,0,0,0.12);
+        }
+        .modal.open .modal-box { transform: translateY(0); }
+        .modal-close {
+            position: absolute; top: 16px; right: 20px; background: none; border: none;
+            color: var(--text-dim); font-size: 28px; cursor: pointer; transition: color 0.3s;
+        }
+        .modal-close:hover { color: #fff; }
+        .success-icon { font-size: 56px; margin-bottom: 16px; }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-120px);
+            z-index: 99999; padding: 14px 28px; border-radius: 100px;
+            font-size: 13px; font-weight: 600; letter-spacing: 1px;
+            transition: transform 0.5s var(--ease-spring);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: #16a34a; color: #fff; }
+        .toast.error { background: #dc2626; color: #fff; }
+
+        /* ============================================================
+           UTILITY ANIMATIONS
+           ============================================================ */
+        .parallax-slow { will-change: transform; }
+        .reveal-text .char { display: inline-block; opacity: 0; transform: translateY(40px); }
+
+        /* ============================================================
+           BACK TO TOP
+           ============================================================ */
+        #backTop {
+            position: fixed; bottom: 32px; right: 28px; z-index: 9985;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--gold); color: #fff; border: none;
+            font-size: 18px; cursor: pointer;
+            opacity: 0; pointer-events: none;
+            transform: translateY(16px);
+            transition: all 0.4s var(--ease-out);
+            box-shadow: 0 4px 20px rgba(184,134,11,0.3);
+            display: flex; align-items: center; justify-content: center;
+        }
+        #backTop.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        #backTop:hover { background: var(--gold-light); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(184,134,11,0.4); }
+
+        /* ============================================================
+           FLOATING CONTACT SIDEBAR (Desktop)
+           ============================================================ */
+        .float-sidebar {
+            position: fixed; right: 28px; top: 50%; transform: translateY(-50%);
+            z-index: 9984; display: flex; flex-direction: column; gap: 10px;
+        }
+        .float-btn {
+            width: 48px; height: 48px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; cursor: pointer; border: none;
+            transition: all 0.35s var(--ease-out);
+            text-decoration: none; position: relative;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .float-btn.wechat-btn { background: #07c160; color: #fff; }
+        .float-btn.wechat-btn:hover { background: #06ad56; transform: scale(1.08); box-shadow: 0 8px 28px rgba(7,193,96,0.35); }
+        .float-btn.phone-btn { background: var(--gold); color: #fff; }
+        .float-btn.phone-btn:hover { background: var(--gold-light); transform: scale(1.08); box-shadow: 0 8px 28px rgba(184,134,11,0.4); }
+        .float-btn .tooltip {
+            position: absolute; right: 60px; white-space: nowrap;
+            background: #1f2937; color: #fff; font-size: 12px;
+            padding: 6px 14px; border-radius: 6px;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s;
+            font-weight: 500; letter-spacing: 1px;
+        }
+        .float-btn:hover .tooltip { opacity: 1; }
+        @media (max-width: 768px) {
+            .float-sidebar { right: 12px; gap: 8px; }
+            .float-btn { width: 42px; height: 42px; font-size: 17px; }
+            .float-btn .tooltip { display: none; }
+        }
+
+        /* ============================================================
+           CREDENTIALS STRIP
+           ============================================================ */
+        .creds-strip {
+            display: flex; justify-content: center; gap: 40px;
+            flex-wrap: wrap; padding: 48px 0;
+            border-top: 1px solid rgba(0,0,0,0.06);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .creds-item {
+            display: flex; align-items: center; gap: 12px;
+            color: var(--text-dim); font-size: 13px; font-weight: 500;
+            letter-spacing: 1px;
+        }
+        .creds-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .creds-icon.c1 { background: rgba(184,134,11,0.10); color: var(--gold); }
+        .creds-icon.c2 { background: rgba(22,163,74,0.10); color: #16a34a; }
+        .creds-icon.c3 { background: rgba(37,99,235,0.10); color: #2563eb; }
+        .creds-icon.c4 { background: rgba(220,38,38,0.08); color: #dc2626; }
+        @media (max-width: 768px) { .creds-strip { gap: 20px; } .creds-item { font-size: 11px; } }
+    </style>
+</head>
+<body>
+
+<!-- ==================== CUSTOM CURSOR ==================== -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ==================== SCROLL PROGRESS ==================== -->
+<div id="scrollProgress"></div>
+
+<!-- ==================== PRELOADER ==================== -->
+<div id="preloader">
+    <img src="images/logo-icon.svg" alt="永安驾校" class="preloader-logo" id="preLogo">
+    <div class="preloader-bar-wrap"><div class="preloader-bar" id="preBar"></div></div>
+    <div class="preloader-percent" id="prePercent">0%</div>
+</div>
+
+<!-- ==================== NAVIGATION ==================== -->
+<nav id="navbar">
+    <div class="nav-inner">
+        <a href="#hero" class="nav-logo"><img src="images/logo-icon.svg" alt="永安驾校"></a>
+        <ul class="nav-links">
+            <li><a href="#about" data-nav>驾校简介</a></li>
+            <li><a href="#courses" data-nav>课程费用</a></li>
+            <li><a href="#instructors" data-nav>教练团队</a></li>
+            <li><a href="#gallery" data-nav>练车场地</a></li>
+            <li><a href="#guide" data-nav>报名须知</a></li>
+            <li><a href="#enroll" data-nav>在线报名</a></li>
+            <li><a href="#contact" data-nav>联系我们</a></li>
+        </ul>
+        <a href="#enroll" class="nav-cta">立即报名</a>
+        <button class="nav-burger" id="navBurger"><span></span><span></span><span></span></button>
+    </div>
+</nav>
+
+<!-- ==================== MOBILE MENU ==================== -->
+<div id="mobileMenu">
+    <a href="#about" onclick="closeMobileMenu()">驾校简介</a>
+    <a href="#courses" onclick="closeMobileMenu()">课程费用</a>
+    <a href="#instructors" onclick="closeMobileMenu()">教练团队</a>
+    <a href="#gallery" onclick="closeMobileMenu()">练车场地</a>
+    <a href="#guide" onclick="closeMobileMenu()">报名须知</a>
+    <a href="#enroll" onclick="closeMobileMenu()">在线报名</a>
+    <a href="#contact" onclick="closeMobileMenu()">联系我们</a>
+</div>
+
+<!-- ==================== HERO ==================== -->
+<section id="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-overlay"></div>
+    <div class="hero-content container">
+        <div class="hero-tag"><span class="dot"></span> 交通部门备案正规驾校 · 十余年教学经验</div>
+        <h1 class="hero-title">
+            学车就选<br><span class="gold">永安驾校</span>
+        </h1>
+        <p class="hero-subtitle">
+            资深教练一对一教学 · 考场实地练车 · 通过率遥遥领先 · 最快45天拿证
+        </p>
+        <div class="hero-btns">
+            <a href="#enroll" class="btn-primary">立即报名 <i class="fa fa-arrow-right"></i></a>
+            <a href="#courses" class="btn-ghost">查看课程 <i class="fa fa-angle-down"></i></a>
+        </div>
+        <div class="hero-stats">
+            <div><div class="hero-stat-num"><span class="countup" data-target="5000">0</span><span class="suffix">+</span></div><div class="hero-stat-label">毕业学员</div></div>
+            <div><div class="hero-stat-num"><span class="countup" data-target="98">0</span><span class="suffix">%</span></div><div class="hero-stat-label">考试通过率</div></div>
+            <div><div class="hero-stat-num"><span class="countup" data-target="10">0</span><span class="suffix">+</span></div><div class="hero-stat-label">年教学经验</div></div>
+            <div><div class="hero-stat-num"><span class="countup" data-target="20">0</span><span class="suffix">+</span></div><div class="hero-stat-label">专业教练</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== MARQUEE ==================== -->
+<div class="marquee-wrap">
+    <div class="marquee">
+        <span>专业 · 诚信 · 高效 · 安全</span><span>•</span>
+        <span>一次性收费 · 无隐形消费</span><span>•</span>
+        <span>免费接送 · 随到随学</span><span>•</span>
+        <span>1:1 还原考场</span><span>•</span>
+        <span>全新教练车 · 空调开放</span><span>•</span>
+        <span>专业 · 诚信 · 高效 · 安全</span><span>•</span>
+        <span>一次性收费 · 无隐形消费</span><span>•</span>
+        <span>免费接送 · 随到随学</span><span>•</span>
+        <span>1:1 还原考场</span><span>•</span>
+        <span>全新教练车 · 空调开放</span><span>•</span>
+    </div>
+</div>
+
+<!-- ==================== ABOUT ==================== -->
+<section id="about" class="bg-dark-sec" style="padding:120px 0;">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-images parallax-slow" data-parallax="0.8">
+                <img src="images/微信图片_20260611162601_37_265.jpg" alt="训练场地" class="about-img-main">
+                <img src="images/微信图片_20260611162602_38_265.jpg" alt="教练车辆" class="about-img-float parallax-slow" data-parallax="1.2">
+            </div>
+            <div class="about-text">
+                <div class="section-tag">About Yong'an</div>
+                <h2 class="section-title">专业驾培<br>品质保证</h2>
+                <div class="section-line"></div>
+                <p>永安驾校成立于<strong style="color:var(--gold);">2014年</strong>，是经交通部门批准的正规机动车驾驶员培训学校。我们拥有标准化训练场地和全新教练车辆，致力于为每一位学员提供安全、专业、高效的驾驶培训服务。</p>
+                <p>十余年来，已累计培养超过 <strong style="color:var(--gold);">5000名</strong> 合格驾驶员，凭借过硬的教学质量和良好的口碑，成为本地最受欢迎的驾校之一。</p>
+                <div class="about-badges">
+                    <div class="about-badge"><div class="about-badge-icon gold-bg"><i class="fa fa-check"></i></div><div><strong style="color:var(--heading);display:block;font-size:13px;">正规资质</strong><span style="font-size:11px;color:var(--text-dim);">交通部门备案 · 资质齐全</span></div></div>
+                    <div class="about-badge"><div class="about-badge-icon gold-bg"><i class="fa fa-check"></i></div><div><strong style="color:var(--heading);display:block;font-size:13px;">标准场地</strong><span style="font-size:11px;color:var(--text-dim);">1:1还原考场 · 练车即考试</span></div></div>
+                    <div class="about-badge"><div class="about-badge-icon gold-bg"><i class="fa fa-check"></i></div><div><strong style="color:var(--heading);display:block;font-size:13px;">全新车辆</strong><span style="font-size:11px;color:var(--text-dim);">空调开放 · 舒适学车体验</span></div></div>
+                    <div class="about-badge"><div class="about-badge-icon gold-bg"><i class="fa fa-check"></i></div><div><strong style="color:var(--heading);display:block;font-size:13px;">贴心服务</strong><span style="font-size:11px;color:var(--text-dim);">免费接送 · 随到随学</span></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CREDENTIALS STRIP ==================== -->
+<div class="bg-deep-sec">
+    <div class="container">
+        <div class="creds-strip">
+            <div class="creds-item"><div class="creds-icon c1"><i class="fa fa-certificate"></i></div><span>交通部门备案正规驾校</span></div>
+            <div class="creds-item"><div class="creds-icon c2"><i class="fa fa-shield"></i></div><span>正规培训合同保障权益</span></div>
+            <div class="creds-item"><div class="creds-icon c3"><i class="fa fa-trophy"></i></div><span>累计培养5000+合格驾驶员</span></div>
+            <div class="creds-item"><div class="creds-icon c4"><i class="fa fa-heart"></i></div><span>98%学员满意度推荐</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== COURSES ==================== -->
+<section id="courses" class="bg-deep-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Courses & Pricing</div>
+            <h2 class="section-title">课程班型与费用</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+            <p style="color:var(--text-dim);max-width:500px;margin:0 auto;">多种班型可选 · 总有一款适合您</p>
+        </div>
+
+        <div class="courses-grid">
+            <!-- C1 -->
+            <div class="course-card">
+                <div class="course-card-inner">
+                    <div class="course-front">
+                        <img src="images/微信图片_20260611162818_41_265.jpg" alt="C1手动挡" class="course-front-img">
+                        <div class="course-front-body">
+                            <h3>C1 手动挡</h3><span class="type">普通班 · 经济实惠</span>
+                            <div class="course-price"><span class="yen">¥</span>2400<span class="unit"> / 全包价</span></div>
+                            <ul class="course-features">
+                                <li>科目一至科目四全程培训</li><li>不限学时 · 学会为止</li>
+                                <li>科目二三补考免费培训</li><li>免费接送服务</li>
+                                <li>一对一教学指导</li><li>考场实地模拟训练</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="course-back">
+                        <h3>C1 手动挡</h3>
+                        <p>适合想全面掌握驾驶技能的人群<br>手动挡车型通用性强<br>学费经济实惠，性价比之选</p>
+                        <a href="#enroll" class="btn-dark">立即报名</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C2 (Popular) -->
+            <div class="course-card">
+                <div class="course-card-inner">
+                    <div class="course-front">
+                        <span class="course-tag">🔥 热门</span>
+                        <img src="images/微信图片_20260611162821_42_265.jpg" alt="C2自动挡" class="course-front-img">
+                        <div class="course-front-body">
+                            <h3>C2 自动挡</h3><span class="type">自动挡 · 轻松拿证</span>
+                            <div class="course-price"><span class="yen">¥</span>2600<span class="unit"> / 全包价</span></div>
+                            <ul class="course-features">
+                                <li>科目一至科目四全程培训</li><li>不限学时 · 学会为止</li>
+                                <li>科目二三补考免费培训</li><li>免费接送 + 优先约车</li>
+                                <li>金牌教练一对一教学</li><li>考场实地模拟 + 心理辅导</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="course-back">
+                        <h3>C2 自动挡</h3>
+                        <p>最适合女性学员和城市通勤族<br>操作简单 · 上手快<br>金牌教练一对一指导</p>
+                        <a href="#enroll" class="btn-dark">立即报名</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 摩托车 -->
+            <div class="course-card">
+                <div class="course-card-inner">
+                    <div class="course-front">
+                        <div style="height:200px;background:linear-gradient(135deg,#2d5a27,#1a3a15);display:flex;align-items:center;justify-content:center;">
+                            <span style="font-size:80px;">🏍️</span>
+                        </div>
+                        <div class="course-front-body">
+                            <h3>D/E/F 摩托车</h3><span class="type">快速班 · 高效拿证</span>
+                            <div class="course-price"><span class="yen">¥</span>1000<span class="unit"> / 全包价</span></div>
+                            <ul class="course-features">
+                                <li>D/E/F三种驾照可选</li><li>科目一至科目四全程培训</li>
+                                <li>不限学时 · 学会为止</li><li>考试车辆免费使用</li>
+                                <li>一对一教学指导</li><li>考场实地训练</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="course-back">
+                        <h3>摩托车驾照</h3>
+                        <p>D照三轮 / E照二轮 / F照轻便<br>适合外卖配送、短途出行<br>快速拿证 · 高效实用</p>
+                        <a href="#enroll" class="btn-dark">立即报名</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== ADVANTAGES ==================== -->
+<section class="bg-dark-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Why Choose Us</div>
+            <h2 class="section-title">六大核心优势</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(0,0,0,0.06);border-radius:var(--radius-lg);overflow:hidden;">
+            <div style="background:var(--bg-deep);padding:40px 32px;text-align:center;border-radius:4px;transition:all 0.35s ease;" onmouseenter="this.style.background='var(--bg-card)';this.style.boxShadow='inset 0 0 0 2px var(--gold)'" onmouseleave="this.style.background='var(--bg-deep)';this.style.boxShadow='none'">
+                <div style="font-size:36px;color:var(--gold);margin-bottom:16px;"><i class="fa fa-user-md"></i></div>
+                <h3 style="color:var(--heading);font-size:17px;margin-bottom:8px;">资深教练团队</h3>
+                <p style="color:var(--text-dim);font-size:12px;line-height:1.7;">20+位持证教练，平均教龄8年以上，耐心细致，因材施教，拒绝"吃拿卡要"</p>
+            </div>
+            <div style="background:var(--bg-deep);padding:40px 32px;text-align:center;border-radius:4px;transition:all 0.35s ease;" onmouseenter="this.style.background='var(--bg-card)';this.style.boxShadow='inset 0 0 0 2px var(--gold)'" onmouseleave="this.style.background='var(--bg-deep)';this.style.boxShadow='none'">
+                <div style="font-size:36px;color:var(--gold);margin-bottom:16px;"><i class="fa fa-bar-chart"></i></div>
+                <h3 style="color:var(--heading);font-size:17px;margin-bottom:8px;">高通过率</h3>
+                <p style="color:var(--text-dim);font-size:12px;line-height:1.7;">科目二通过率95%以上，科目三通过率98%以上，远超行业平均水平</p>
+            </div>
+            <div style="background:var(--bg-deep);padding:40px 32px;text-align:center;border-radius:4px;transition:all 0.35s ease;" onmouseenter="this.style.background='var(--bg-card)';this.style.boxShadow='inset 0 0 0 2px var(--gold)'" onmouseleave="this.style.background='var(--bg-deep)';this.style.boxShadow='none'">
+                <div style="font-size:36px;color:var(--gold);margin-bottom:16px;"><i class="fa fa-clock-o"></i></div>
+                <h3 style="color:var(--heading);font-size:17px;margin-bottom:8px;">灵活学车时间</h3>
+                <p style="color:var(--text-dim);font-size:12px;line-height:1.7;">早7点至晚8点均可练车，提前预约，随到随学，不影响工作学习</p>
+            </div>
+            <div style="background:var(--bg-deep);padding:40px 32px;text-align:center;border-radius:4px;transition:all 0.35s ease;" onmouseenter="this.style.background='var(--bg-card)';this.style.boxShadow='inset 0 0 0 2px var(--gold)'" onmouseleave="this.style.background='var(--bg-deep)';this.style.boxShadow='none'">
+                <div style="font-size:36px;color:var(--gold);margin-bottom:16px;"><i class="fa fa-map-marker"></i></div>
+                <h3 style="color:var(--heading);font-size:17px;margin-bottom:8px;">考场实地训练</h3>
+                <p style="color:var(--text-dim);font-size:12px;line-height:1.7;">训练场地1:1还原考场实景，让学员在熟悉的场地考试，消除紧张情绪</p>
+            </div>
+            <div style="background:var(--bg-deep);padding:40px 32px;text-align:center;border-radius:4px;transition:all 0.35s ease;" onmouseenter="this.style.background='var(--bg-card)';this.style.boxShadow='inset 0 0 0 2px var(--gold)'" onmouseleave="this.style.background='var(--bg-deep)';this.style.boxShadow='none'">
+                <div style="font-size:36px;color:var(--gold);margin-bottom:16px;"><i class="fa fa-jpy"></i></div>
+                <h3 style="color:var(--heading);font-size:17px;margin-bottom:8px;">价格透明</h3>
+                <p style="color:var(--text-dim);font-size:12px;line-height:1.7;">一次性收费，无隐形消费，签订正规合同，中途不加价</p>
+            </div>
+            <div style="background:var(--bg-deep);padding:40px 32px;text-align:center;border-radius:4px;transition:all 0.35s ease;" onmouseenter="this.style.background='var(--bg-card)';this.style.boxShadow='inset 0 0 0 2px var(--gold)'" onmouseleave="this.style.background='var(--bg-deep)';this.style.boxShadow='none'">
+                <div style="font-size:36px;color:var(--gold);margin-bottom:16px;"><i class="fa fa-car"></i></div>
+                <h3 style="color:var(--heading);font-size:17px;margin-bottom:8px;">免费接送服务</h3>
+                <p style="color:var(--text-dim);font-size:12px;line-height:1.7;">报名、体检、练车全程免费接送，省心省力，让您出行无忧</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== INSTRUCTORS ==================== -->
+<section id="instructors" class="bg-deep-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Our Team</div>
+            <h2 class="section-title">金牌教练团队</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+            <p style="color:var(--text-dim);max-width:500px;margin:0 auto;">20+位持证教练，平均教龄8年以上，耐心专业</p>
+        </div>
+        <div class="instructors-grid">
+            <div class="inst-card">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=700&fit=crop&crop=face" alt="王教练" onerror="this.style.display='none';this.nextElementSibling.style.background='var(--bg-card)';this.nextElementSibling.innerHTML+='<span style=font-size:60px>👨‍🏫</span>'">
+                <div class="inst-overlay">
+                    <h3>王建国</h3>
+                    <div class="role">总教练 · 12年教龄</div>
+                    <div class="inst-stars">★★★★★</div>
+                    <div class="desc">持A1/A2驾照，教学经验丰富<br>擅长C1/C2零基础教学</div>
+                </div>
+            </div>
+            <div class="inst-card">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=500&h=700&fit=crop&crop=face" alt="李教练" onerror="this.style.display='none'">
+                <div class="inst-overlay">
+                    <h3>李志强</h3>
+                    <div class="role">金牌教练 · 10年教龄</div>
+                    <div class="inst-stars">★★★★★</div>
+                    <div class="desc">耐心细致，深受学员好评<br>尤其擅长女性学员教学</div>
+                </div>
+            </div>
+            <div class="inst-card">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&h=700&fit=crop&crop=face" alt="张教练" onerror="this.style.display='none'">
+                <div class="inst-overlay">
+                    <h3>张伟</h3>
+                    <div class="role">资深教练 · 8年教龄</div>
+                    <div class="inst-stars">★★★★★</div>
+                    <div class="desc">幽默风趣，教学方式灵活<br>科目二通过率常年100%</div>
+                </div>
+            </div>
+            <div class="inst-card">
+                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=500&h=700&fit=crop&crop=face" alt="刘教练" onerror="this.style.display='none'">
+                <div class="inst-overlay">
+                    <h3>刘明辉</h3>
+                    <div class="role">摩托车教练 · 8年教龄</div>
+                    <div class="inst-stars">★★★★★</div>
+                    <div class="desc">D/E/F照全能教练<br>快速班教学，高效拿证</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== GALLERY ==================== -->
+<section id="gallery" class="bg-dark-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Training Ground</div>
+            <h2 class="section-title">练车场地风采</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+            <p style="color:var(--text-dim);max-width:500px;margin:0 auto;">真实训练场地、教练车辆与学员日常</p>
+        </div>
+
+        <!-- Video -->
+        <div style="max-width:560px;margin:0 auto 48px;border-radius:var(--radius-md);overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,0.10);">
+            <video controls poster="images/微信图片_20260611163001_46_265.jpg" style="width:100%;display:block;" preload="metadata">
+                <source src="images/b717b15ee86a02bb0e26e504602cffdf.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <!-- Masonry Grid -->
+        <div class="masonry">
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611162601_37_265.jpg')"><img src="images/微信图片_20260611162601_37_265.jpg" alt="训练场地" loading="lazy"></div>
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611162815_39_265.jpg')"><img src="images/微信图片_20260611162815_39_265.jpg" alt="驾校环境" loading="lazy"></div>
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611162821_42_265.jpg')"><img src="images/微信图片_20260611162821_42_265.jpg" alt="教练车" loading="lazy"></div>
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611162602_38_265.jpg')"><img src="images/微信图片_20260611162602_38_265.jpg" alt="教练车辆" loading="lazy"></div>
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611162817_40_265.jpg')"><img src="images/微信图片_20260611162817_40_265.jpg" alt="学员练车" loading="lazy"></div>
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611162952_44_265.jpg')"><img src="images/微信图片_20260611162952_44_265.jpg" alt="练车场景" loading="lazy"></div>
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611162957_45_265.jpg')"><img src="images/微信图片_20260611162957_45_265.jpg" alt="学员与教练" loading="lazy"></div>
+            <div class="masonry-item" onclick="openLightbox('images/微信图片_20260611163012_48_265.jpg')"><img src="images/微信图片_20260611163012_48_265.jpg" alt="驾校周边" loading="lazy"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== TESTIMONIALS ==================== -->
+<section class="bg-deep-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Testimonials</div>
+            <h2 class="section-title">学员心声</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+            <div style="background:var(--bg-card);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);padding:32px;transition:all 0.4s;" onmouseenter="this.style.borderColor='rgba(184,134,11,0.3)';this.style.transform='translateY(-4px)'" onmouseleave="this.style.borderColor='rgba(0,0,0,0.06)';this.style.transform='translateY(0)'">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                    <img src="images/微信图片_20260611162957_45_265.jpg" alt="张同学" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
+                    <div><strong style="color:var(--heading);display:block;">张同学</strong><span style="font-size:11px;color:var(--text-dim);">C2自动挡 · 45天拿证</span></div>
+                </div>
+                <div style="color:var(--gold);font-size:12px;margin-bottom:12px;">★★★★★</div>
+                <p style="color:var(--text-dim);font-size:13px;line-height:1.8;">教练非常耐心，我是零基础学车，本来很紧张，但教练一步步教，很快就上手了。自动挡真的很简单，推荐女生学C2！</p>
+            </div>
+            <div style="background:var(--bg-card);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);padding:32px;transition:all 0.4s;" onmouseenter="this.style.borderColor='rgba(184,134,11,0.3)';this.style.transform='translateY(-4px)'" onmouseleave="this.style.borderColor='rgba(0,0,0,0.06)';this.style.transform='translateY(0)'">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                    <img src="images/微信图片_20260611163001_46_265.jpg" alt="李同学" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
+                    <div><strong style="color:var(--heading);display:block;">李同学</strong><span style="font-size:11px;color:var(--text-dim);">C1手动挡 · 52天拿证</span></div>
+                </div>
+                <div style="color:var(--gold);font-size:12px;margin-bottom:12px;">★★★★★</div>
+                <p style="color:var(--text-dim);font-size:13px;line-height:1.8;">对比了好几家驾校，最终选了永安。价格透明，没有乱收费，教练态度好、技术过硬。考场就在训练场旁边，考试一点也不紧张！</p>
+            </div>
+            <div style="background:var(--bg-card);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);padding:32px;transition:all 0.4s;" onmouseenter="this.style.borderColor='rgba(184,134,11,0.3)';this.style.transform='translateY(-4px)'" onmouseleave="this.style.borderColor='rgba(0,0,0,0.06)';this.style.transform='translateY(0)'">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                    <img src="images/微信图片_20260611163004_47_265.jpg" alt="王同学" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">
+                    <div><strong style="color:var(--heading);display:block;">王同学</strong><span style="font-size:11px;color:var(--text-dim);">C1手动挡 · 38天拿证</span></div>
+                </div>
+                <div style="color:var(--gold);font-size:12px;margin-bottom:12px;">★★★★★</div>
+                <p style="color:var(--text-dim);font-size:13px;line-height:1.8;">大学生假期学的，教练根据我的时间灵活安排，一个暑假就拿证了！接送服务也很方便，推荐给学弟学妹们！</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== GUIDE (Process + FAQ) ==================== -->
+<section id="guide" class="bg-dark-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Registration Guide</div>
+            <h2 class="section-title">报名须知</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;">
+            <!-- 流程 -->
+            <div>
+                <h3 style="color:var(--heading);font-size:22px;margin-bottom:32px;">报名流程</h3>
+                <div class="timeline">
+                    <div class="tl-item"><div class="tl-dot">1</div><div class="tl-content"><h4>在线咨询</h4><p>联系客服了解课程详情和最新优惠活动</p></div></div>
+                    <div class="tl-item"><div class="tl-dot">2</div><div class="tl-content"><h4>提交资料</h4><p>提供身份证复印件和体检证明</p></div></div>
+                    <div class="tl-item"><div class="tl-dot">3</div><div class="tl-content"><h4>签订合同</h4><p>签订正规培训合同，保障双方权益</p></div></div>
+                    <div class="tl-item"><div class="tl-dot">4</div><div class="tl-content"><h4>缴费入学</h4><p>缴纳学费后即可安排学车计划</p></div></div>
+                    <div class="tl-item"><div class="tl-dot" style="background:var(--gold);color:#fff;">5</div><div class="tl-content"><h4>开始学车</h4><p>预约练车，开启您的驾驶之旅！</p></div></div>
+                </div>
+            </div>
+            <!-- FAQ -->
+            <div>
+                <h3 style="color:var(--heading);font-size:22px;margin-bottom:32px;">常见问题</h3>
+                <div class="faq-list">
+                    <div class="faq-item open"><div class="faq-q" onclick="toggleFaq(this)">报名需要什么条件？<i class="fa fa-plus"></i></div><div class="faq-a"><p>C1/C2驾照：年满18周岁，身高150cm以上，无红绿色盲，身体健康。摩托车驾照：年满18周岁即可。报名时请携带身份证原件。</p></div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">从报名到拿证需要多久？<i class="fa fa-plus"></i></div><div class="faq-a"><p>正常情况下约45-60天。具体取决于学习进度和考试预约情况。暑期等高峰期可能稍有延长，建议提前报名。</p></div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">学费包含哪些费用？<i class="fa fa-plus"></i></div><div class="faq-a"><p>学费为全包价：培训费、车管所报名费、科目二三初次考试费、补考培训费。不含体检费（约30元）和补考考试费。</p></div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">练车时间怎么安排？<i class="fa fa-plus"></i></div><div class="faq-a"><p>每天上午8:00-11:00、下午15:00-18:00。学员可与教练预约，灵活安排。支持随到随学，练车次数不限。</p></div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">考试在哪里？通过率怎么样？<i class="fa fa-plus"></i></div><div class="faq-a"><p>在萧县车管所考场。训练场地1:1还原考场实景。科目二通过率95%以上，科目三98%以上，远超行业平均。</p></div></div>
+                    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">报名后可以退费吗？<i class="fa fa-plus"></i></div><div class="faq-a"><p>按合同约定办理。已产生费用（如车管所报名费）无法退还，未产生的培训费按比例退还。以签订合同为准。</p></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== REGISTRATION FORM ==================== -->
+<section id="enroll" class="bg-deep-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Online Registration</div>
+            <h2 class="section-title">在线报名</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+            <p style="color:var(--text-dim);max-width:500px;margin:0 auto;">填写表单，客服将在24小时内与您联系</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 380px;gap:40px;max-width:1100px;margin:0 auto;">
+            <div class="form-wrap">
+                <form id="enrollForm" action="https://formspree.io/f/xjgdende" method="POST">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">姓名 <span class="req">*</span></label>
+                            <input type="text" name="name" id="enrollName" placeholder="请输入您的姓名" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">联系电话 <span class="req">*</span></label>
+                            <input type="tel" name="phone" id="enrollPhone" placeholder="请输入手机号码" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">性别</label>
+                            <select name="gender" class="form-select"><option value="">请选择</option><option value="男">男</option><option value="女">女</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">意向学车车型 <span class="req">*</span></label>
+                            <select name="vehicleType" id="enrollVehicle" required class="form-select">
+                                <option value="">请选择车型</option>
+                                <option value="C1手动挡">C1 手动挡</option>
+                                <option value="C2自动挡">C2 自动挡</option>
+                                <option value="D摩托车三轮">D 摩托车（三轮）</option>
+                                <option value="E摩托车二轮">E 摩托车（二轮）</option>
+                                <option value="F轻便摩托车">F 轻便摩托车</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">报名班次</label>
+                            <select name="course" class="form-select">
+                                <option value="">请选择班次（可选）</option>
+                                <option value="普通班">普通班</option><option value="周末班">周末班</option>
+                                <option value="暑假班">暑假班</option><option value="寒假班">寒假班</option>
+                                <option value="快速班">快速班</option><option value="VIP一对一">VIP一对一</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">所在地区</label>
+                            <input type="text" name="location" placeholder="如：萧县王寨镇" class="form-input">
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label">留言备注</label>
+                            <textarea name="note" rows="3" placeholder="如有特殊需求或疑问，请在此留言…" class="form-input" style="resize:none;"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="form-submit" id="submitBtn">
+                        <i class="fa fa-paper-plane" style="margin-right:8px;"></i>提交报名
+                    </button>
+                    <p style="color:var(--text-dim);font-size:11px;text-align:center;margin-top:12px;letter-spacing:1px;">
+                        <i class="fa fa-lock"></i> 您的信息将被严格保密
+                    </p>
+                </form>
+            </div>
+
+            <!-- Side Info -->
+            <div style="display:flex;flex-direction:column;gap:16px;">
+                <div style="background:var(--bg-card);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);padding:28px;text-align:center;">
+                    <img src="images/微信图片_20260611173012_3893_10.jpg" alt="微信二维码" style="width:120px;height:120px;object-fit:cover;border-radius:12px;margin:0 auto 16px;display:block;">
+                    <p style="color:var(--heading);font-weight:700;font-size:14px;">微信扫一扫</p>
+                    <p style="color:var(--text-dim);font-size:11px;margin:4px 0;">添加好友 · 在线咨询</p>
+                    <p style="color:var(--gold);font-weight:700;font-size:15px;">LF18297973588</p>
+                </div>
+                <div style="background:var(--bg-card);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);padding:28px;">
+                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+                        <div style="width:44px;height:44px;border-radius:12px;background:var(--gold);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;"><i class="fa fa-phone"></i></div>
+                        <div><p style="color:var(--text-dim);font-size:10px;letter-spacing:1px;">报名热线</p><p style="color:var(--heading);font-weight:700;font-size:17px;">18297673588</p></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:14px;">
+                        <div style="width:44px;height:44px;border-radius:12px;background:rgba(184,134,11,0.15);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:18px;"><i class="fa fa-clock-o"></i></div>
+                        <div><p style="color:var(--text-dim);font-size:10px;letter-spacing:1px;">工作时间</p><p style="color:var(--heading);font-weight:600;font-size:13px;">上午 8-11点 · 下午 3-6点</p></div>
+                    </div>
+                </div>
+                <div style="background:linear-gradient(135deg,rgba(184,134,11,0.15),rgba(184,134,11,0.05));border:1px solid rgba(184,134,11,0.2);border-radius:var(--radius-md);padding:24px;">
+                    <p style="color:var(--gold);font-weight:700;font-size:15px;margin-bottom:8px;">🎉 限时优惠</p>
+                    <ul style="list-style:none;color:var(--text-dim);font-size:12px;line-height:2;">
+                        <li>✓ 现在报名赠送科目一题库VIP</li>
+                        <li>✓ 两人同行各减100元</li>
+                        <li>✓ 学生凭学生证享专属优惠</li>
+                        <li>✓ 老学员推荐新学员双向奖励</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== CONTACT ==================== -->
+<section id="contact" class="bg-dark-sec" style="padding:120px 0;">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:64px;">
+            <div class="section-tag">Contact Us</div>
+            <h2 class="section-title">联系我们</h2>
+            <div class="section-line" style="margin:24px auto 16px;"></div>
+        </div>
+        <div class="contact-grid">
+            <div>
+                <div class="contact-card">
+                    <div class="contact-icon gold"><i class="fa fa-phone"></i></div>
+                    <div class="contact-info"><h4>报名热线</h4><p>18297673588</p></div>
+                </div>
+                <div class="contact-card" onclick="openWechatModal()" style="cursor:pointer;">
+                    <div class="contact-icon gold"><i class="fa fa-wechat"></i></div>
+                    <div class="contact-info"><h4>微信咨询</h4><p>LF18297973588（点击查看二维码）</p></div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon gold"><i class="fa fa-map-marker"></i></div>
+                    <div class="contact-info"><h4>校区地址</h4><p>安徽省宿州市萧县王寨镇永安驾校</p></div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon gold"><i class="fa fa-clock-o"></i></div>
+                    <div class="contact-info"><h4>工作时间</h4><p>上午 8:00-11:00 · 下午 15:00-18:00</p></div>
+                </div>
+            </div>
+            <div style="background:var(--bg-card);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 32px;gap:28px;aspect-ratio:4/3;min-height:320px;">
+                <!-- 地图图标装饰 -->
+                <div style="text-align:center;">
+                    <div style="width:72px;height:72px;border-radius:50%;background:rgba(184,134,11,0.10);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                        <i class="fa fa-map-marker" style="font-size:32px;color:var(--gold);"></i>
+                    </div>
+                    <p style="color:var(--text-dim);font-size:12px;line-height:1.8;">安徽省宿州市萧县<br>王寨镇中心卫生院旁</p>
+                </div>
+                <!-- 地图按钮 -->
+                <div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:240px;">
+                    <a href="https://uri.amap.com/marker?position=116.7649,34.1269&name=永安驾校&callnative=1" target="_blank"
+                       style="display:flex;align-items:center;justify-content:center;gap:8px;background:var(--gold);color:#fff;padding:14px 24px;border-radius:100px;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:1px;transition:all 0.3s;"
+                       onmouseenter="this.style.background='var(--gold-light)';this.style.boxShadow='0 8px 32px rgba(184,134,11,0.35)'"
+                       onmouseleave="this.style.background='var(--gold)';this.style.boxShadow='none'">
+                        <i class="fa fa-map-o"></i> 高德地图导航
+                    </a>
+                    <a href="https://api.map.baidu.com/marker?location=34.1269,116.7649&title=永安驾校&content=安徽省宿州市萧县王寨镇&output=html" target="_blank"
+                       style="display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:var(--heading);border:1px solid #d1d5db;padding:14px 24px;border-radius:100px;text-decoration:none;font-weight:600;font-size:14px;letter-spacing:1px;transition:all 0.3s;"
+                       onmouseenter="this.style.borderColor='var(--gold)';this.style.color='var(--gold-dark)';this.style.boxShadow='0 4px 16px rgba(184,134,11,0.10)'"
+                       onmouseleave="this.style.borderColor='#d1d5db';this.style.color='var(--heading)';this.style.boxShadow='none'">
+                        <i class="fa fa-compass"></i> 百度地图查看
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <img src="images/logo-white.svg" alt="永安驾校">
+                <p>永安驾校成立于2014年，是经交通部门批准的正规机动车驾驶员培训学校。专业驾驶培训，十余年品质保证。让每一位学员安全驾驶、轻松拿证是我们的使命。</p>
+            </div>
+            <div class="footer-links">
+                <h4>快速导航</h4>
+                <a href="#hero">首页</a><a href="#about">驾校简介</a><a href="#courses">课程费用</a>
+                <a href="#instructors">教练团队</a><a href="#gallery">练车场地</a>
+                <a href="#guide">报名须知</a><a href="#enroll">在线报名</a><a href="#contact">联系我们</a>
+            </div>
+            <div class="footer-links">
+                <h4>联系方式</h4>
+                <p style="color:var(--text-dim);font-size:12px;line-height:2;">
+                    📞 18297673588<br>
+                    💬 LF18297973588<br>
+                    📍 安徽宿州萧县王寨镇<br>
+                    🕐 8:00-11:00 / 15:00-18:00
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 永安驾校 版权所有 | 交通部门备案正规驾校 | 安徽省宿州市萧县王寨镇</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Lightbox -->
+<div class="modal" id="lightboxModal" onclick="closeLightbox()">
+    <button class="modal-close" style="position:fixed;top:24px;right:32px;font-size:40px;color:#fff;">&times;</button>
+    <img src="" alt="大图" id="lightboxImg" style="max-width:90vw;max-height:85vh;border-radius:12px;" onclick="event.stopPropagation()">
+</div>
+
+<!-- WeChat -->
+<div class="modal" id="wechatModal" onclick="closeWechatModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeWechatModal()">&times;</button>
+        <div id="wechatContent">
+            <img src="images/微信图片_20260611173012_3893_10.jpg" alt="微信二维码" style="width:160px;height:160px;object-fit:cover;border-radius:16px;margin:0 auto 20px;display:block;">
+            <h3 style="color:var(--heading);font-size:22px;">微信扫一扫</h3>
+            <p style="color:var(--text-dim);font-size:13px;margin:8px 0;">添加好友，在线咨询报名</p>
+            <p style="color:var(--gold);font-weight:700;font-size:20px;">LF18297973588</p>
+            <button onclick="copyWechat()" style="margin-top:16px;background:rgba(184,134,11,0.1);border:1px solid rgba(184,134,11,0.3);color:var(--gold);padding:10px 24px;border-radius:100px;font-size:13px;cursor:pointer;font-weight:600;transition:all 0.3s;" onmouseenter="this.style.background='rgba(184,134,11,0.2)'" onmouseleave="this.style.background='rgba(184,134,11,0.1)'">
+                <i class="fa fa-clipboard"></i> 复制微信号
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== MOBILE BOTTOM BAR ==================== -->
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9980;background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,0.08);padding:12px 20px;display:none;box-shadow:0 -4px 24px rgba(0,0,0,0.06);" id="mobileBar">
+    <div style="display:flex;justify-content:space-between;align-items:center;max-width:600px;margin:0 auto;">
+        <a href="tel:18297673588" style="color:var(--gold);text-decoration:none;font-weight:600;font-size:14px;"><i class="fa fa-phone"></i> 电话咨询</a>
+        <a href="#enroll" style="background:var(--gold);color:#fff;padding:10px 24px;border-radius:100px;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:1px;">在线报名</a>
+    </div>
+</div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+    // ============================================================
+    // INIT
+    // ============================================================
+    const isMobile = window.innerWidth < 769;
+    if (isMobile) { document.body.style.cursor = 'auto'; document.getElementById('mobileBar').style.display = 'block'; }
+
+    // ============================================================
+    // PRELOADER
+    // ============================================================
+    const preloader = document.getElementById('preloader');
+    const preBar = document.getElementById('preBar');
+    const prePercent = document.getElementById('prePercent');
+    const preLogo = document.getElementById('preLogo');
+    let loadProgress = 0;
+
+    gsap.to(preLogo, { opacity: 1, duration: 0.6, delay: 0.2 });
+
+    const preloadInterval = setInterval(() => {
+        loadProgress += Math.random() * 18 + 4;
+        if (loadProgress >= 100) {
+            loadProgress = 100;
+            clearInterval(preloadInterval);
+            preBar.style.width = '100%';
+            prePercent.textContent = '100%';
+            gsap.to(preloader, { opacity: 0, duration: 0.6, delay: 0.3, onComplete: () => {
+                preloader.style.display = 'none';
+                document.body.style.overflow = '';
+                initHeroAnimations();
+            }});
+        } else {
+            preBar.style.width = loadProgress + '%';
+            prePercent.textContent = Math.floor(loadProgress) + '%';
+        }
+    }, 80);
+
+    document.body.style.overflow = 'hidden';
+
+    // ============================================================
+    // CUSTOM CURSOR
+    // ============================================================
+    if (!isMobile) {
+        const cursor = document.getElementById('cursor');
+        const cursorRing = document.getElementById('cursorRing');
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+        });
+
+        gsap.ticker.add(() => {
+            const dx = mouseX - parseFloat(cursorRing.style.left || mouseX);
+            const dy = mouseY - parseFloat(cursorRing.style.top || mouseY);
+            cursorRing.style.left = (parseFloat(cursorRing.style.left || mouseX) + dx * 0.12) + 'px';
+            cursorRing.style.top = (parseFloat(cursorRing.style.top || mouseY) + dy * 0.12) + 'px';
+        });
+
+        document.querySelectorAll('a, button, .btn-primary, .btn-ghost, .form-submit, .nav-cta, .inst-card, .masonry-item, .faq-q, .course-card').forEach(el => {
+            el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); cursorRing.classList.add('hover'); });
+            el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); cursorRing.classList.remove('hover'); });
+        });
+    }
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    const navbar = document.getElementById('navbar');
+    const scrollProgress = document.getElementById('scrollProgress');
+
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        if (y > 60) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+
+        const totalH = document.documentElement.scrollHeight - window.innerHeight;
+        scrollProgress.style.width = totalH > 0 ? (y / totalH * 100) + '%' : '0%';
+        updateActiveNav(y);
+    });
+
+    function updateActiveNav(y) {
+        const links = document.querySelectorAll('[data-nav]');
+        const sections = [...document.querySelectorAll('section[id]')].reverse();
+        let current = '';
+        sections.forEach(sec => {
+            if (y >= sec.offsetTop - 200) { if (!current) current = sec.id; }
+        });
+        links.forEach(l => {
+            l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+        });
+    }
+
+    // Mobile
+    const navBurger = document.getElementById('navBurger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    navBurger.addEventListener('click', () => {
+        const open = mobileMenu.classList.toggle('open');
+        navBurger.querySelectorAll('span').forEach((s, i) => {
+            if (open) { s.style.transform = i === 0 ? 'rotate(45deg) translate(5px,5px)' : i === 1 ? 'scale(0)' : 'rotate(-45deg) translate(5px,-5px)'; }
+            else { s.style.transform = ''; }
+        });
+        document.body.style.overflow = open ? 'hidden' : '';
+    });
+    function closeMobileMenu() {
+        mobileMenu.classList.remove('open');
+        navBurger.querySelectorAll('span').forEach(s => s.style.transform = '');
+        document.body.style.overflow = '';
+    }
+
+    // ============================================================
+    // HERO CANVAS PARTICLES
+    // ============================================================
+    const canvas = document.getElementById('heroCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animFrame;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+        constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = -10;
+            this.size = Math.random() * 2 + 0.5;
+            this.speedY = Math.random() * 0.4 + 0.15;
+            this.speedX = (Math.random() - 0.5) * 0.3;
+            this.opacity = Math.random() * 0.5 + 0.15;
+        }
+        update() {
+            this.y += this.speedY;
+            this.x += this.speedX;
+            if (this.y > canvas.height + 10) this.reset();
+            if (this.x > canvas.width) this.x = 0;
+            if (this.x < 0) this.x = canvas.width;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(160,170,190,${this.opacity * 0.7})`;
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particles = Array.from({ length: isMobile ? 40 : 80 }, () => new Particle());
+    }
+    initParticles();
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        // Draw connections
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 100) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = `rgba(160,170,190,${0.08 * (1 - dist/100)})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+            }
+        }
+        animFrame = requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Mouse interaction
+    let mouseCanvasX = -1000, mouseCanvasY = -1000;
+    canvas.addEventListener('mousemove', (e) => { mouseCanvasX = e.clientX; mouseCanvasY = e.clientY; });
+    canvas.addEventListener('mouseleave', () => { mouseCanvasX = -1000; mouseCanvasY = -1000; });
+
+    // Add mouse repulsion to particles
+    const origUpdate = Particle.prototype.update;
+    Particle.prototype.update = function() {
+        const dx = this.x - mouseCanvasX;
+        const dy = this.y - mouseCanvasY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150 && dist > 0) {
+            const force = (150 - dist) / 150;
+            this.x += (dx / dist) * force * 1.5;
+            this.y += (dy / dist) * force * 1.5;
+        }
+        origUpdate.call(this);
+    };
+
+    // ============================================================
+    // HERO ANIMATIONS (GSAP)
+    // ============================================================
+    function initHeroAnimations() {
+        const tl = gsap.timeline();
+        tl.from('.hero-tag', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out' })
+          .from('.hero-title', { opacity: 0, y: 60, duration: 1, ease: 'power3.out' }, '-=0.4')
+          .from('.hero-subtitle', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out' }, '-=0.6')
+          .from('.hero-btns', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out' }, '-=0.6')
+          .from('.hero-stats > div', { opacity: 0, y: 40, duration: 0.7, stagger: 0.1, ease: 'power3.out' }, '-=0.4');
+
+        // Counter animation
+        document.querySelectorAll('.countup').forEach(el => {
+            const target = parseInt(el.getAttribute('data-target'));
+            el.textContent = '0';
+            gsap.to(el, {
+                textContent: target, duration: 2.2, ease: 'power2.out',
+                snap: { textContent: 1 },
+                onUpdate: function() { el.textContent = Math.round(this.targets()[0].textContent); },
+                onComplete: function() { el.textContent = target; }
+            });
+        });
+    }
+
+    // ============================================================
+    // GSAP SCROLLTRIGGER SECTIONS
+    // ============================================================
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Parallax
+    document.querySelectorAll('[data-parallax]').forEach(el => {
+        const speed = parseFloat(el.getAttribute('data-parallax'));
+        gsap.fromTo(el, { y: 0 }, {
+            y: () => window.innerHeight * 0.15 * speed,
+            ease: 'none',
+            scrollTrigger: { trigger: el.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true }
+        });
+    });
+
+    // Section reveals
+    document.querySelectorAll('section').forEach(sec => {
+        const heading = sec.querySelector('.section-title, .hero-title');
+        const tag = sec.querySelector('.section-tag, .hero-tag');
+        if (heading && tag && sec.id !== 'hero') {
+            gsap.from([tag, heading], {
+                scrollTrigger: { trigger: sec, start: 'top 75%', toggleActions: 'play none none none' },
+                opacity: 0, y: 40, duration: 0.9, stagger: 0.15, ease: 'power3.out'
+            });
+        }
+        if (sec.querySelector('.section-line')) {
+            gsap.from(sec.querySelector('.section-line'), {
+                scrollTrigger: { trigger: sec, start: 'top 75%' },
+                width: 0, duration: 0.9, ease: 'power3.out'
+            });
+        }
+    });
+
+    // Course cards
+    gsap.from('.course-card', {
+        scrollTrigger: { trigger: '#courses', start: 'top 70%' },
+        opacity: 0, y: 60, duration: 0.9, stagger: 0.2, ease: 'power3.out'
+    });
+
+    // Instructor cards
+    gsap.from('.inst-card', {
+        scrollTrigger: { trigger: '#instructors', start: 'top 70%' },
+        opacity: 0, y: 50, duration: 0.8, stagger: 0.12, ease: 'power3.out'
+    });
+
+    // Masonry items
+    gsap.from('.masonry-item', {
+        scrollTrigger: { trigger: '#gallery', start: 'top 70%' },
+        opacity: 0, y: 40, duration: 0.7, stagger: 0.06, ease: 'power3.out'
+    });
+
+    // Timeline items
+    gsap.from('.tl-item', {
+        scrollTrigger: { trigger: '#guide', start: 'top 65%' },
+        opacity: 0, x: -30, duration: 0.7, stagger: 0.12, ease: 'power3.out'
+    });
+
+    // Contact cards
+    gsap.from('.contact-card', {
+        scrollTrigger: { trigger: '#contact', start: 'top 70%' },
+        opacity: 0, y: 30, duration: 0.7, stagger: 0.1, ease: 'power3.out'
+    });
+
+    // ============================================================
+    // FAQ
+    // ============================================================
+    function toggleFaq(el) {
+        const item = el.parentElement;
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+    }
+
+    // ============================================================
+    // MOBILE COURSE CARD FLIP (touch devices)
+    // ============================================================
+    if (isMobile) {
+        document.querySelectorAll('.course-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Allow the back-side button click to pass through
+                if (e.target.closest('.btn-dark')) return;
+                // Toggle flip on click
+                this.classList.toggle('flipped');
+            });
+        });
+    }
+
+    // ============================================================
+    // LIGHTBOX
+    // ============================================================
+    function openLightbox(src) {
+        document.getElementById('lightboxModal').classList.add('open');
+        document.getElementById('lightboxImg').src = src;
+        document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+        document.getElementById('lightboxModal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // ============================================================
+    // WECHAT MODAL
+    // ============================================================
+    function openWechatModal() {
+        document.getElementById('wechatModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        // Reset content if needed
+        const wc = document.getElementById('wechatContent');
+        if (wc.getAttribute('data-success') === 'true') {
+            wc.innerHTML = `<img src="images/微信图片_20260611173012_3893_10.jpg" alt="微信二维码" style="width:160px;height:160px;object-fit:cover;border-radius:16px;margin:0 auto 20px;display:block;"><h3 style="color:var(--heading);font-size:22px;">微信扫一扫</h3><p style="color:var(--text-dim);font-size:13px;margin:8px 0;">添加好友，在线咨询报名</p><p style="color:var(--gold);font-weight:700;font-size:20px;">LF18297973588</p><button onclick="copyWechat()" style="margin-top:16px;background:rgba(184,134,11,0.1);border:1px solid rgba(184,134,11,0.3);color:var(--gold);padding:10px 24px;border-radius:100px;font-size:13px;cursor:pointer;font-weight:600;"><i class="fa fa-clipboard"></i> 复制微信号</button>`;
+            wc.removeAttribute('data-success');
+        }
+    }
+    function closeWechatModal() {
+        document.getElementById('wechatModal').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+    function copyWechat() {
+        navigator.clipboard.writeText('LF18297973588').then(() => showToast('微信号已复制到剪贴板！', 'success')).catch(() => showToast('复制失败，请手动复制：LF18297973588', 'error'));
+    }
+
+    // ============================================================
+    // TOAST
+    // ============================================================
+    function showToast(msg, type) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast ' + type + ' show';
+        clearTimeout(t._t);
+        t._t = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    // ============================================================
+    // FORM
+    // ============================================================
+    const enrollForm = document.getElementById('enrollForm');
+    const phoneInput = document.getElementById('enrollPhone');
+    const submitBtn = document.getElementById('submitBtn');
+
+    phoneInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 11);
+        if (this.value.length >= 11 && !/^1[3-9]\d{9}$/.test(this.value)) this.classList.add('error');
+        else this.classList.remove('error');
+    });
+
+    enrollForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const phone = phoneInput.value.trim();
+        if (!/^1[3-9]\d{9}$/.test(phone)) {
+            phoneInput.classList.add('error'); phoneInput.focus();
+            showToast('请输入正确的11位手机号码', 'error'); return;
+        }
+        phoneInput.classList.remove('error');
+
+        const name = document.getElementById('enrollName').value.trim();
+        if (!name) {
+            document.getElementById('enrollName').classList.add('error');
+            document.getElementById('enrollName').focus();
+            showToast('请输入您的姓名', 'error'); return;
+        }
+
+        const vehicle = document.getElementById('enrollVehicle').value;
+        if (!vehicle) {
+            document.getElementById('enrollVehicle').classList.add('error');
+            document.getElementById('enrollVehicle').focus();
+            showToast('请选择意向学车车型', 'error'); return;
+        }
+
+        submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 提交中…';
+        submitBtn.disabled = true;
+
+        try {
+            const res = await fetch(this.action, { method: 'POST', body: new FormData(this), headers: { 'Accept': 'application/json' } });
+            if (res.ok) {
+                const wc = document.getElementById('wechatContent');
+                wc.innerHTML = `<div style="font-size:64px;margin-bottom:16px;">✅</div><h3 style="color:var(--heading);font-size:24px;margin-bottom:8px;">报名成功！</h3><p style="color:var(--text-dim);font-size:14px;line-height:1.8;">感谢您的报名，客服将尽快与您联系<br>请保持手机畅通。</p><p style="color:var(--gold);font-weight:700;font-size:18px;margin-top:8px;">📞 18297673588</p>`;
+                wc.setAttribute('data-success', 'true');
+                document.getElementById('wechatModal').classList.add('open');
+                document.body.style.overflow = 'hidden';
+                enrollForm.reset();
+            } else {
+                showToast('提交失败，请稍后重试或直接拨打电话：18297673588', 'error');
+            }
+        } catch (err) {
+            showToast('网络错误，请稍后重试或直接拨打电话：18297673588', 'error');
+        }
+        submitBtn.innerHTML = '<i class="fa fa-paper-plane" style="margin-right:8px;"></i>提交报名';
+        submitBtn.disabled = false;
+    });
+
+    // Clear error on input
+    document.querySelectorAll('.form-input, .form-select').forEach(el => {
+        el.addEventListener('input', function() { this.classList.remove('error'); });
+        el.addEventListener('change', function() { this.classList.remove('error'); });
+    });
+
+    // ============================================================
+    // SMOOTH SCROLL (GSAP)
+    // ============================================================
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', function(e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (!target) return;
+            e.preventDefault();
+            const offset = navbar.offsetHeight + 16;
+            gsap.to(window, { duration: 1.2, scrollTo: { y: target, offsetY: offset }, ease: 'power3.inOut' });
+        });
+    });
+
+    // ============================================================
+    // KEYBOARD
+    // ============================================================
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeLightbox();
+            closeWechatModal();
+            closeMobileMenu();
+        }
+    });
+
+    // ============================================================
+    // RESIZE HANDLER
+    // ============================================================
+    window.addEventListener('resize', () => {
+        const nowMobile = window.innerWidth < 769;
+        document.getElementById('mobileBar').style.display = nowMobile ? 'block' : 'none';
+        if (nowMobile) document.body.style.cursor = 'auto';
+    });
+
+    console.log('%c🏎️ 永安驾校 %c官方网站已就绪',
+        'font-size:24px;font-weight:900;color:#c9a96e;',
+        'color:#8b8fa3;');
+    console.log('%c📞 18297673588 | 💬 LF18297973588', 'color:#c9a96e;font-size:13px;');
+
+    // ============================================================
+    // BACK TO TOP
+    // ============================================================
+    const backTop = document.getElementById('backTop');
+    window.addEventListener('scroll', () => {
+        backTop.classList.toggle('visible', window.scrollY > 600);
+    });
+    backTop.addEventListener('click', () => {
+        gsap.to(window, { duration: 1, scrollTo: 0, ease: 'power3.inOut' });
+    });
+</script>
+
+<!-- ==================== BACK TO TOP ==================== -->
+<button id="backTop" aria-label="返回顶部"><i class="fa fa-chevron-up"></i></button>
+
+<!-- ==================== FLOATING SIDEBAR ==================== -->
+<div class="float-sidebar">
+    <a href="javascript:void(0)" class="float-btn wechat-btn" onclick="openWechatModal()">
+        <i class="fa fa-wechat"></i>
+        <span class="tooltip">微信咨询</span>
+    </a>
+    <a href="tel:18297673588" class="float-btn phone-btn">
+        <i class="fa fa-phone"></i>
+        <span class="tooltip">电话咨询</span>
+    </a>
+</div>
+
+</body>
+</html>

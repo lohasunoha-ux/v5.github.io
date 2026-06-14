@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 200" width="440" height="200">
+  <defs>
+    <linearGradient id="shieldGradD" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#374151"/>
+      <stop offset="100%" style="stop-color:#1f2937"/>
+    </linearGradient>
+    <linearGradient id="innerGradD" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6b7280" stop-opacity="0.35"/>
+      <stop offset="100%" style="stop-color:#374151" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+
+  <path d="
+    M80,14
+    C80,14 130,28 130,28
+    Q134,28 134,33
+    L134,80
+    Q134,120 80,136
+    Q26,120 26,80
+    L26,33
+    Q26,28 30,28
+    Z"
+    fill="url(#shieldGradD)"/>
+
+  <path d="
+    M80,24
+    C80,24 122,36 122,36
+    L122,78
+    Q122,112 80,126
+    Q38,112 38,78
+    L38,36
+    Z"
+    fill="url(#innerGradD)"/>
+
+  <text x="80" y="85"
+        font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+        font-size="40"
+        font-weight="900"
+        fill="#fff"
+        text-anchor="middle"
+        letter-spacing="8"
+        style="paint-order:stroke; stroke:rgba(0,0,0,0.15); stroke-width:3; stroke-linejoin:round;">永安</text>
+
+  <path d="M60,103 Q80,113 100,103" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+
+  <text x="158" y="84"
+        font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+        font-size="54"
+        font-weight="800"
+        fill="#111827"
+        letter-spacing="4">驾校</text>
+
+  <text x="161" y="109"
+        font-family="'Arial Rounded MT Bold', 'Helvetica Neue', Arial, sans-serif"
+        font-size="12.5"
+        font-weight="600"
+        fill="#6b7280"
+        letter-spacing="5">DRIVING  SCHOOL</text>
+
+  <rect x="158" y="117" width="222" height="2" rx="1" fill="#d1d5db"/>
+</svg>
